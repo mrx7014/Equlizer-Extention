@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: JavaScript syntax
+        run: |
+          for f in defaults.js content.js popup.js service_worker.js; do
+            node --check "$f"
+          done
+
+      - name: Manifest JSON validity
+        run: python3 -m json.tool manifest.json > /dev/null
+
+      - name: Check popup element IDs exist in HTML
+        run: |
+          python3 - <<'PY'
+          import re, sys
+          html = open("popup.html", encoding="utf-8").read()
+          ids = set(re.findall(r'id="([^"]+)"', html))
+          js = open("popup.js", encoding="utf-8").read()
+          used = set(re.findall(r"getElementById\('([^']+)'\)", js))
+          used |= {k + "-value" for k in re.findall(r"^  (\w+): \[", open("defaults.js", encoding="utf-8").read(), re.M)}
+          missing = sorted(used - ids)
+          if missing:
+              print("Missing IDs in popup.html:", missing, file=sys.stderr)
+              sys.exit(1)
+          print(f"OK: {len(used)} popup IDs verified")
+          PY
+
+      - name: Check referenced assets exist
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, sys
+          manifest = json.load(open("manifest.json", encoding="utf-8"))
+          paths = set()
+          for icon in manifest.get("icons", {}).values():
+              paths.add(icon)
+          for icon in manifest.get("action", {}).get("default_icon", {}).values():
+              paths.add(icon)
+          paths.update(manifest.get("content_scripts", [{}])[0].get("js", []))
+          paths.add(manifest["action"]["default_popup"])
+          paths.add(manifest["background"]["service_worker"])
+          paths.update(re.findall(r'(?:src|href)="([^"]+\.(?:js|css|webp|png))"', open("popup.html", encoding="utf-8").read()))
+          for p in sorted(paths):
+              if not pathlib.Path(p).is_file():
+                  print("Missing asset:", p, file=sys.stderr)
+                  sys.exit(1)
+          print(f"OK: {len(paths)} referenced files exist")
+          PY

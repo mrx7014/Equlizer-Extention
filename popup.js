@@ -1,63 +1,105 @@
-const DEFAULTS = {
-  enabled: true,
-  dry: 1.0,
-  reverbMix: 0.35,
-  reverbDecay: 2.5,
-  reverbDamping: 0.5,
-  echoMix: 0.35,
-  echoTime: 0.3,
-  echoFeedback: 0.4,
-  bass: 0,
-  bassFreq: 120
-};
+/* Equalizer Extension — popup controls */
+(() => {
+  'use strict';
 
-const PRESETS = {
-  hall: { reverbMix: 0.7, reverbDecay: 3.5, reverbDamping: 0.4, echoMix: 0.1, echoTime: 0.25, echoFeedback: 0.2 },
-  cave: { reverbMix: 0.9, reverbDecay: 6.5, reverbDamping: 0.7, echoMix: 0.4, echoTime: 0.6, echoFeedback: 0.5 },
-  slap: { reverbMix: 0.05, reverbDecay: 0.6, reverbDamping: 0.3, echoMix: 0.6, echoTime: 0.12, echoFeedback: 0.25 },
-  space: { reverbMix: 1.0, reverbDecay: 8, reverbDamping: 0.3, echoMix: 0.5, echoTime: 0.75, echoFeedback: 0.7 },
-  bass: { bass: 10, bassFreq: 100 },
-  daily: { dry: 1.0, reverbMix: 0.2, reverbDecay: 1.5, reverbDamping: 0.5, echoMix: 0, echoTime: 0.3, echoFeedback: 0.2, bass: 3, bassFreq: 120 },
-  music: { dry: 1.0, reverbMix: 0.5, reverbDecay: 3, reverbDamping: 0.4, echoMix: 0.15, echoTime: 0.25, echoFeedback: 0.2, bass: 5, bassFreq: 100 },
-  mosque: { dry: 1.0, reverbMix: 0.6, reverbDecay: 4, reverbDamping: 0.5, echoMix: 0.1, echoTime: 0.35, echoFeedback: 0.2, bass: 0, bassFreq: 120 },
-  big: { dry: 0.9, reverbMix: 0.4, reverbDecay: 2.5, reverbDamping: 0.6, echoMix: 0.25, echoTime: 0.3, echoFeedback: 0.4, bass: 8, bassFreq: 80 },
-  reset: DEFAULTS
-};
+  const sliderKeys = Object.keys(EQ_LIMITS);
+  const UNITS = { bass: ' dB', bassFreq: ' Hz', reverbDecay: ' s', echoTime: ' s' };
+  const DECIMALS = { bass: 1, bassFreq: 0, reverbDecay: 1, echoTime: 2 };
 
-const sliderKeys = Object.keys(DEFAULTS).filter((key) => key !== 'enabled');
-const keysWithOneDecimal = new Set(['bass', 'bassFreq']);
+  let current = eqSanitize(EQ_DEFAULTS);
+  let saveTimer = null;
 
-function render(settings) {
-  document.getElementById('enabled').checked = settings.enabled;
+  function setStatus(message, isError = false) {
+    const el = document.getElementById('status');
+    if (!el) return;
+    el.textContent = message || '';
+    el.className = message ? (isError ? 'status error' : 'status') : 'status';
+  }
+
+  function updateValue(key, value) {
+    const el = document.getElementById(`${key}-value`);
+    if (!el) return;
+    const decimals = Object.prototype.hasOwnProperty.call(DECIMALS, key) ? DECIMALS[key] : 2;
+    el.textContent = Number(value).toFixed(decimals) + (UNITS[key] || '');
+  }
+
+  function matchingPreset(s) {
+    const found = Object.entries(EQ_PRESETS).find(([, preset]) =>
+      sliderKeys.every((key) => Math.abs(Number(preset[key]) - Number(s[key])) < 0.001));
+    return found ? found[0] : '';
+  }
+
+  function highlightPreset(name) {
+    document.querySelectorAll('[data-preset]').forEach((button) => {
+      const active = button.dataset.preset === name;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function render(settings) {
+    current = eqSanitize(settings);
+    const enabled = document.getElementById('enabled');
+    if (enabled) enabled.checked = current.enabled;
+    sliderKeys.forEach((key) => {
+      const input = document.getElementById(key);
+      if (!input) return;
+      input.value = current[key];
+      updateValue(key, current[key]);
+    });
+    highlightPreset(matchingPreset(current));
+  }
+
+  function save(partial, debounce = false) {
+    clearTimeout(saveTimer);
+    const commit = () => {
+      chrome.storage.sync.set(partial, () => {
+        if (chrome.runtime.lastError) {
+          setStatus(`Could not save settings: ${chrome.runtime.lastError.message}`, true);
+        } else {
+          setStatus('');
+        }
+      });
+    };
+    if (debounce) saveTimer = setTimeout(commit, 120);
+    else commit();
+  }
+
+  chrome.storage.sync.get(EQ_DEFAULTS, (stored) => {
+    if (chrome.runtime.lastError) {
+      setStatus(`Could not load settings: ${chrome.runtime.lastError.message}`, true);
+      render(EQ_DEFAULTS);
+      return;
+    }
+    render(stored);
+  });
+
+  const enabledInput = document.getElementById('enabled');
+  if (enabledInput) {
+    enabledInput.addEventListener('change', (event) => {
+      save({ enabled: event.target.checked });
+    });
+  }
+
   sliderKeys.forEach((key) => {
-    document.getElementById(key).value = settings[key];
-    updateValue(key, settings[key]);
-  });
-}
-
-function updateValue(key, value) {
-  const decimals = keysWithOneDecimal.has(key) ? 1 : 2;
-  document.getElementById(`${key}-value`).textContent = Number(value).toFixed(decimals);
-}
-
-chrome.storage.sync.get(DEFAULTS, render);
-
-document.getElementById('enabled').addEventListener('change', (event) => {
-  chrome.storage.sync.set({ enabled: event.target.checked });
-});
-
-sliderKeys.forEach((key) => {
-  document.getElementById(key).addEventListener('input', (event) => {
-    const value = Number(event.target.value);
-    updateValue(key, value);
-    chrome.storage.sync.set({ [key]: value });
-  });
-});
-
-document.querySelectorAll('[data-preset]').forEach((button) => {
-  button.addEventListener('click', () => {
-    chrome.storage.sync.set(PRESETS[button.dataset.preset], () => {
-      chrome.storage.sync.get(DEFAULTS, render);
+    const input = document.getElementById(key);
+    if (!input) return;
+    input.addEventListener('input', (event) => {
+      const value = Number(event.target.value);
+      updateValue(key, value);
+      current = eqSanitize({ ...current, [key]: value });
+      highlightPreset(matchingPreset(current));
+      save({ [key]: value }, true); // debounce to respect storage.sync write limits
     });
   });
-});
+
+  document.querySelectorAll('[data-preset]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const preset = EQ_PRESETS[button.dataset.preset];
+      if (!preset) return;
+      current = eqSanitize(preset);
+      render(current);
+      save(current);
+    });
+  });
+})();

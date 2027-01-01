@@ -1,27 +1,40 @@
 {
   "manifest_version": 3,
-  "name": "Equalizer Extension",
-  "version": "1.0.0",
-  "description": "Add echo, reverb, bass boost, and audio controls to YouTube videos.",
+  "name": "Equalizer for YouTube",
+  "short_name": "Equalizer",
+  "version": "1.1.0",
+  "description": "Real-time echo, reverb and bass controls for YouTube videos.",
+  "minimum_chrome_version": "114",
+  "author": "MRX7014",
+  "homepage_url": "https://github.com/mrx7014/Equlizer-Extention",
   "permissions": ["storage"],
+  "background": {
+    "service_worker": "service_worker.js"
+  },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Equalizer Extension",
+    "default_title": "Equalizer for YouTube",
     "default_icon": {
-      "16": "assets/logo.png",
-      "48": "assets/logo.png",
-      "128": "assets/logo.png"
+      "16": "assets/icon16.png",
+      "48": "assets/icon48.png",
+      "128": "assets/icon128.png"
     }
   },
   "icons": {
-    "16": "assets/logo.png",
-    "48": "assets/logo.png",
-    "128": "assets/logo.png"
+    "16": "assets/icon16.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "commands": {
+    "toggle-eq": {
+      "suggested_key": { "default": "Ctrl+Shift+E" },
+      "description": "Toggle audio effects on/off"
+    }
   },
   "content_scripts": [
     {
-      "matches": ["*://*.youtube.com/*"],
-      "js": ["content.js"],
+      "matches": ["*://*.youtube.com/*", "*://*.youtube-nocookie.com/*"],
+      "js": ["defaults.js", "content.js"],
       "run_at": "document_idle"
     }
   ]
