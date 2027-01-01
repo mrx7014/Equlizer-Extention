@@ -49,7 +49,8 @@ jobs:
           paths.update(manifest.get("content_scripts", [{}])[0].get("js", []))
           paths.add(manifest["action"]["default_popup"])
           paths.add(manifest["background"]["service_worker"])
-          paths.update(re.findall(r'(?:src|href)="([^"]+\.(?:js|css|webp|png))"', open("popup.html", encoding="utf-8").read()))
+          paths.update(re.findall(r'(?:src|href)="([^"]+\.(?:js|css|webp|png|svg))"', open("popup.html", encoding="utf-8").read()))
+          paths.update(re.findall(r'!\[[^\]]*\]\(([^)]+\.(?:svg|png|jpg|webp))\)', open("README.md", encoding="utf-8").read()))
           for p in sorted(paths):
               if not pathlib.Path(p).is_file():
                   print("Missing asset:", p, file=sys.stderr)

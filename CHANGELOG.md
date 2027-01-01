@@ -18,7 +18,7 @@
 - `defaults.js` shared between content script and popup (single source of truth).
 - `service_worker.js` with `Ctrl+Shift+E` quick toggle.
 - Accessible slider labels/aria-labels, value units, active-preset highlight, and storage error status.
-- Optimized icon set (`icon16/48/128.png`) and `assets/banner.jpg` (~92 KB total vs ~5.9 MB before); README now displays the banner.
+- Optimized icon set (`icon16/48/128.png`) and a clean vector `assets/banner.svg`; README now displays the banner (~92 KB of assets total vs ~5.9 MB before).
 - CI workflow (`.github/workflows/ci.yml`), issue templates, `CONTRIBUTING.md`, `.editorconfig`, expanded README troubleshooting.
 
 ### Changed

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="Equalizer for YouTube — real-time echo, reverb and bass">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#080c1a"/>
+      <stop offset="0.55" stop-color="#121a33"/>
+      <stop offset="1" stop-color="#1b1033"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#00e5ff"/>
+      <stop offset="0.5" stop-color="#5b8cff"/>
+      <stop offset="1" stop-color="#e040fb"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#9ad8ff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.5" r="0.45">
+      <stop offset="0" stop-color="#5b8cff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#5b8cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="320" rx="16" fill="url(#bg)"/>
+  <rect width="1200" height="320" rx="16" fill="url(#glow)"/>
+  <rect x="1" y="1" width="1198" height="318" rx="15" fill="none" stroke="#2b3763" stroke-width="2"/>
+
+  <!-- Sound rings on the right -->
+  <g fill="none" stroke="#5b8cff" stroke-opacity="0.18" stroke-width="2">
+    <circle cx="925" cy="160" r="70"/>
+    <circle cx="925" cy="160" r="105"/>
+    <circle cx="925" cy="160" r="140"/>
+  </g>
+
+  <!-- Equalizer bars -->
+  <g fill="url(#wave)" opacity="0.95">
+    <rect x="740" y="196" width="18" height="48" rx="9"/>
+    <rect x="768" y="164" width="18" height="80" rx="9"/>
+    <rect x="796" y="126" width="18" height="118" rx="9"/>
+    <rect x="824" y="92"  width="18" height="152" rx="9"/>
+    <rect x="852" y="140" width="18" height="104" rx="9"/>
+    <rect x="880" y="60"  width="18" height="184" rx="9"/>
+    <rect x="908" y="104" width="18" height="140" rx="9"/>
+    <rect x="936" y="76"  width="18" height="168" rx="9"/>
+    <rect x="964" y="132" width="18" height="112" rx="9"/>
+    <rect x="992" y="170" width="18" height="74" rx="9"/>
+    <rect x="1020" y="198" width="18" height="46" rx="9"/>
+  </g>
+  <line x1="720" y1="246" x2="1050" y2="246" stroke="#00e5ff" stroke-opacity="0.35" stroke-width="2"/>
+
+  <!-- Title block -->
+  <rect x="64" y="56" width="6" height="118" rx="3" fill="url(#wave)"/>
+  <text x="92" y="126" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="68" font-weight="800" letter-spacing="2" fill="url(#title)">EQUALIZER</text>
+  <text x="94" y="166" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="24" font-weight="600" fill="#9ad8ff">for YouTube</text>
+
+  <text x="94" y="214" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="16" fill="#a4b2d4">Real-time Echo · Reverb · Bass Boost — right in your browser</text>
+
+  <!-- Bottom metadata strip -->
+  <line x1="64" y1="264" x2="1136" y2="264" stroke="#2b3763" stroke-width="1.5"/>
+  <text x="64" y="290" font-family="Consolas, monospace" font-size="13" fill="#7d8cb5">Manifest V3  ·  Web Audio API  ·  Zero analytics  ·  Ctrl+Shift+E</text>
+  <text x="1136" y="290" text-anchor="end" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" fill="#7d8cb5">by MRX7014</text>
+</svg>
