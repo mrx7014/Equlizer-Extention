@@ -89,9 +89,9 @@ jobs:
         env:
           TAG: ${{ steps.meta.outputs.tag }}
           ZIP: ${{ steps.meta.outputs.zip }}
+          STAGE: ${{ runner.temp }}/equalizer-unpacked
         run: |
           mkdir -p dist
-          STAGE="$RUNNER_TEMP/equalizer-unpacked"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/assets"
           cp manifest.json defaults.js content.js popup.js popup.html service_worker.js "$STAGE/"
