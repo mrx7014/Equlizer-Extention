@@ -96,9 +96,24 @@ jobs:
           mkdir -p "$STAGE/assets"
           cp manifest.json defaults.js content.js popup.js popup.html service_worker.js "$STAGE/"
           cp assets/banner.svg assets/icon16.png assets/icon48.png assets/icon128.png "$STAGE/assets/"
-          (cd "$STAGE" && python3 -m zipfile -c "$GITHUB_WORKSPACE/dist/$ZIP" \
-            manifest.json defaults.js content.js popup.js popup.html service_worker.js \
-            assets/banner.svg assets/icon16.png assets/icon48.png assets/icon128.png)
+          python3 - <<'PY'
+          import os, zipfile
+          stage = os.environ["STAGE"]
+          out = os.path.join(os.environ["GITHUB_WORKSPACE"], "dist", os.environ["ZIP"])
+          files = [
+            "manifest.json", "defaults.js", "content.js", "popup.js", "popup.html",
+            "service_worker.js", "assets/banner.svg", "assets/icon16.png",
+            "assets/icon48.png", "assets/icon128.png",
+          ]
+          with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
+              for rel in files:
+                  zf.write(os.path.join(stage, rel), arcname=rel)
+          required = {"manifest.json", "assets/banner.svg", "assets/icon16.png",
+                      "assets/icon48.png", "assets/icon128.png"}
+          names = set(zipfile.ZipFile(out).namelist())
+          assert required.issubset(names), f"Missing entries: {required - names}"
+          print("ZIP structure OK:", sorted(names))
+          PY
           test -s "dist/$ZIP" || { echo "ZIP archive was not created" >&2; exit 1; }
           (cd dist && sha256sum "$ZIP" > checksums.txt)
           ls -lh dist/
