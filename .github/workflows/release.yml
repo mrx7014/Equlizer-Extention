@@ -96,7 +96,10 @@ jobs:
           mkdir -p "$STAGE/assets"
           cp manifest.json defaults.js content.js popup.js popup.html service_worker.js "$STAGE/"
           cp assets/banner.svg assets/icon16.png assets/icon48.png assets/icon128.png "$STAGE/assets/"
-          (cd "$STAGE" && zip -rq "$GITHUB_WORKSPACE/dist/$ZIP" .)
+          (cd "$STAGE" && python3 -m zipfile -c "$GITHUB_WORKSPACE/dist/$ZIP" \
+            manifest.json defaults.js content.js popup.js popup.html service_worker.js \
+            assets/banner.svg assets/icon16.png assets/icon48.png assets/icon128.png)
+          test -s "dist/$ZIP" || { echo "ZIP archive was not created" >&2; exit 1; }
           (cd dist && sha256sum "$ZIP" > checksums.txt)
           ls -lh dist/
 

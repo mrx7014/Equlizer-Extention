@@ -66,9 +66,30 @@ def main():
     tag = f"v{clean}"
 
     extra = [line.strip("- ").strip() for line in args.release_notes.splitlines() if line.strip()]
+    noise = ("chore(release):", "Delete apply_equalizer_improvements.sh", "Merge branch")
+
+    def clean_items(lines):
+        seen, result = set(), []
+        for line in lines:
+            item = line.strip().lstrip("- ").strip()
+            if not item or line.lstrip().startswith("#") or line.strip() == "---" \
+               or any(n in item for n in noise) or item in seen:
+                continue
+            seen.add(item)
+            result.append(f"- {item}")
+        return result
+
+    def changelog_items():
+        if not changelog_path.exists():
+            return []
+        text = changelog_path.read_text(encoding="utf-8")
+        m = re.search(rf"^## \[{re.escape(clean)}\][^\n]*\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
+        return clean_items(m.group(1).splitlines()) if m else []
+
     prev_tag = git("describe", "--tags", "--abbrev=0", f"{tag}^")
     commits = git("log", "--pretty=format:- %s", f"{prev_tag}..HEAD") if prev_tag else git("log", "-10", "--pretty=format:- %s")
-    items = extra + [c for c in commits.splitlines() if c and not c.startswith("- chore(release):")]
+    curated = changelog_items()
+    items = clean_items(extra) + (curated or clean_items(commits.splitlines()))
 
     date = datetime.date.today().isoformat()
     if args.update_files:
