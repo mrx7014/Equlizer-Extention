@@ -52,7 +52,7 @@
   <text x="92" y="126" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="68" font-weight="800" letter-spacing="2" fill="url(#title)">EQUALIZER</text>
   <text x="94" y="166" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="24" font-weight="600" fill="#9ad8ff">for YouTube</text>
 
-  <text x="94" y="214" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="16" fill="#a4b2d4">Real-time Echo · Reverb · Bass Boost — right in your browser</text>
+  <text x="94" y="214" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="16" fill="#a4b2d4">Slowed + Reverb · Echo · Bass · Speed — right in your browser</text>
 
   <!-- Bottom metadata strip -->
   <line x1="64" y1="264" x2="1136" y2="264" stroke="#2b3763" stroke-width="1.5"/>

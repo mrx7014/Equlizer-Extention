@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.3.0] - 2027-01-02
+
+### Added
+- **Tone** high-shelf control (`-12 – +6 dB` at 6 kHz) for the warm/dark tape character of classic slowed + reverb edits.
+- **`Deep Slowed`** preset (`0.70x`, 6.5 s dark tail, +8 dB bass, -6 dB tone).
+- Reverb impulse now has a **25 ms pre-delay** and **energy normalization** (`convolver.normalize = false`), so the dry transient stays upfront and reverb loudness stays stable when Decay changes.
+
+### Changed
+- Retuned `Slowed + Reverb`, `Daycore`, `Nightcore` and `Lo-fi` presets for an authentic edited-track sound (lower dry, longer darker tail, subtle slapback, warm bass, softened highs).
+- Updated banner tagline and manifest description.
+
+## [1.2.0] - 2027-01-02
+
+### Added
+- **Speed control (`0.5x – 2.0x`)** via native `video.playbackRate` with `preservesPitch = false` by default (authentic tape-style slowed / nightcore pitch shift, zero extra CPU).
+- **Keep original pitch** switch for pitch-preserved speed changes.
+- Four new presets: `Slowed + Reverb`, `Daycore`, `Nightcore`, `Lo-fi` (all presets now include speed & keepPitch).
+- Speed is re-applied on `play`, `ratechange` and SPA video changes so YouTube's own speed menu cannot silently drop it.
+- Unit display (`x`) for Speed and active-preset highlight accounts for `keepPitch`.
+
 ## [1.1.0] - 2027-01-01
 
 ### Fixed

@@ -3,8 +3,8 @@
   'use strict';
 
   const sliderKeys = Object.keys(EQ_LIMITS);
-  const UNITS = { bass: ' dB', bassFreq: ' Hz', reverbDecay: ' s', echoTime: ' s' };
-  const DECIMALS = { bass: 1, bassFreq: 0, reverbDecay: 1, echoTime: 2 };
+  const UNITS = { bass: ' dB', bassFreq: ' Hz', tone: ' dB', reverbDecay: ' s', echoTime: ' s', speed: 'x' };
+  const DECIMALS = { bass: 1, bassFreq: 0, tone: 1, reverbDecay: 1, echoTime: 2, speed: 2 };
 
   let current = eqSanitize(EQ_DEFAULTS);
   let saveTimer = null;
@@ -25,6 +25,7 @@
 
   function matchingPreset(s) {
     const found = Object.entries(EQ_PRESETS).find(([, preset]) =>
+      Boolean(preset.keepPitch) === Boolean(s.keepPitch) &&
       sliderKeys.every((key) => Math.abs(Number(preset[key]) - Number(s[key])) < 0.001));
     return found ? found[0] : '';
   }
@@ -41,6 +42,8 @@
     current = eqSanitize(settings);
     const enabled = document.getElementById('enabled');
     if (enabled) enabled.checked = current.enabled;
+    const keepPitch = document.getElementById('keepPitch');
+    if (keepPitch) keepPitch.checked = current.keepPitch;
     sliderKeys.forEach((key) => {
       const input = document.getElementById(key);
       if (!input) return;
@@ -78,6 +81,15 @@
   if (enabledInput) {
     enabledInput.addEventListener('change', (event) => {
       save({ enabled: event.target.checked });
+    });
+  }
+
+  const keepPitchInput = document.getElementById('keepPitch');
+  if (keepPitchInput) {
+    keepPitchInput.addEventListener('change', (event) => {
+      current = eqSanitize({ ...current, keepPitch: event.target.checked });
+      highlightPreset(matchingPreset(current));
+      save({ keepPitch: event.target.checked });
     });
   }
 

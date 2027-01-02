@@ -1,6 +1,6 @@
 # Equalizer for YouTube
 
-> Shape the sound of any YouTube video in real time — echo, reverb and bass, without leaving the tab.
+> Shape the sound of any YouTube video in real time — slowed + reverb, echo, bass and speed, without leaving the tab.
 
 ![Equalizer for YouTube banner](assets/banner.svg)
 
@@ -28,13 +28,18 @@ A small Manifest V3 extension for Chrome and Chromium. It taps the player's audi
 
 | Control | Range | What it does |
 |---|---|---|
+| **Speed** | `0.5x – 2.0x` | Native `playbackRate` — zero latency, pitch follows speed by default (authentic slowed / nightcore) |
+| **Keep original pitch** | on/off | Enable to change tempo without pitch shift (podcast-style) |
 | **Dry level** | `0 – 1.5` | Blend of the untouched original audio |
 | **Bass** | `-12 – +20 dB` | Lowshelf boost/cut |
 | **Frequency** | `40 – 300 Hz` | Center frequency of the bass shelf |
-| **Reverb** | mix / decay / damping | Convolution reverb from a generated impulse response |
+| **Tone** | `-12 – +6 dB` | High shelf at 6 kHz — cut for the warm, dark slowed+reverb sound |
+| **Reverb** | mix / decay / damping | Convolution reverb with 25 ms pre-delay and energy-normalized impulse |
 | **Echo** | mix / delay / feedback | Delay line with controlled feedback |
 
-Ten ready-made presets: `Daily`, `Music`, `Mosque`, `Big`, `Hall`, `Cave`, `Slapback`, `Space`, `Bass Boost`, and `Reset`. Every preset sets all sliders, so switching never leaves an old bass boost behind.
+Fifteen ready-made presets: `Daily`, `Music`, `Mosque`, `Big`, `Hall`, `Cave`, `Slapback`, `Space`, `Bass Boost`, **`Slowed + Reverb`**, **`Deep Slowed`**, `Daycore`, `Nightcore`, `Lo-fi`, and `Reset`.
+
+The `Slowed + Reverb` and `Deep Slowed` presets are tuned to the classic edited-track sound: speed drops with pitch (`0.75x` / `0.70x`, `preservesPitch = false`), a long dark reverb tail blooms after a 25 ms pre-delay, a gentle slapback adds space, bass gets weight and the highs are softened like tape. Every preset sets every control, so switching never leaves stale bass or speed behind.
 
 **Keyboard shortcut:** `Ctrl + Shift + E` flips the effects on or off (remap it at `chrome://extensions/shortcuts`).
 
@@ -48,8 +53,9 @@ Ten ready-made presets: `Daily`, `Music`, `Mosque`, `Big`, `Hall`, `Cave`, `Slap
                                └─► Convolver (IR) ─► Reverb Wet ────┘
 ```
 
+- **Speed uses native `playbackRate`** with `preservesPitch = false` by default, so slowing to `0.75x` also drops the pitch like a tape (no extra CPU). Tick **Keep original pitch** for pitch-preserved speed.
 - **One `AudioContext` per page**, shared by every video and closed on `pagehide` — no context exhaustion while browsing.
-- **One shared impulse response**, regenerated only when decay or damping changes.
+- **One shared impulse response**, regenerated only when decay or damping changes; 25 ms pre-delay and energy normalization keep the tail lush and its volume stable across decay settings.
 - **YouTube volume and mute stay wired** through a per-video gain node.
 - **Master limiter** catches peaks when dry, reverb, echo and bass are stacked.
 - **Reverb off = convolver bypassed** (`buffer = null`), so CPU stays low.
@@ -91,6 +97,13 @@ Hit **Reset** and raise one effect at a time. Keeping dry, reverb and echo mixes
 <summary>Another audio extension is installed</summary>
 
 Only one extension can call `createMediaElementSource()` on the same `<video>`. Disable ad-blocking audio tweaks, volume boosters or other equalizers, reload the page, and try again.
+
+</details>
+
+<details>
+<summary>Speed resets to 1x on a new video or when using YouTube's speed menu</summary>
+
+The extension re-applies your Speed on `play`, `ratechange`, and video changes. If YouTube's own speed menu overrides it, pick a preset again or move the Speed slider to re-apply.
 
 </details>
 

@@ -8,7 +8,7 @@
     :root { color-scheme: dark; --accent: #8ab4ff; --border: #3a3a52; }
     * { box-sizing: border-box; }
     body {
-      width: 340px; max-height: 620px; overflow-y: auto; margin: 0; padding: 14px;
+      width: 340px; max-height: 680px; overflow-y: auto; margin: 0; padding: 14px;
       font-family: system-ui, sans-serif; background: #14141c; color: #eee;
     }
     h1 { font-size: 17px; margin: 0 0 3px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -35,12 +35,17 @@
   <h1>🎧 Equalizer for YouTube <label class="switch"><input type="checkbox" id="enabled"> On</label></h1>
   <div class="subtitle">Echo, reverb, and bass · <kbd>Ctrl+Shift+E</kbd> to toggle</div>
 
+  <h2>Speed &amp; Pitch</h2>
+  <div class="row"><span>Speed</span><input type="range" id="speed" min="0.5" max="2" step="0.05" aria-label="Playback speed multiplier"><span class="value" id="speed-value"></span></div>
+  <label class="switch" style="margin: 6px 0 2px;"><input type="checkbox" id="keepPitch"> Keep original pitch (no pitch shift)</label>
+
   <h2>Original Sound</h2>
   <div class="row"><span>Dry level</span><input type="range" id="dry" min="0" max="1.5" step="0.01" aria-label="Dry level"><span class="value" id="dry-value"></span></div>
 
   <h2>Bass</h2>
   <div class="row"><span>Bass</span><input type="range" id="bass" min="-12" max="20" step="0.5" aria-label="Bass boost in decibels"><span class="value" id="bass-value"></span></div>
   <div class="row"><span>Frequency</span><input type="range" id="bassFreq" min="40" max="300" step="5" aria-label="Bass frequency in hertz"><span class="value" id="bassFreq-value"></span></div>
+  <div class="row"><span>Tone</span><input type="range" id="tone" min="-12" max="6" step="0.5" aria-label="High shelf tone in decibels"><span class="value" id="tone-value"></span></div>
 
   <h2>Reverb</h2>
   <div class="row"><span>Mix</span><input type="range" id="reverbMix" min="0" max="1.2" step="0.01" aria-label="Reverb mix"><span class="value" id="reverbMix-value"></span></div>
@@ -62,6 +67,11 @@
     <button type="button" data-preset="slap" aria-pressed="false">Slapback</button>
     <button type="button" data-preset="space" aria-pressed="false">Space</button>
     <button type="button" data-preset="bass" aria-pressed="false">Bass Boost</button>
+    <button type="button" data-preset="slowed" aria-pressed="false">Slowed + Reverb</button>
+    <button type="button" data-preset="deepslow" aria-pressed="false">Deep Slowed</button>
+    <button type="button" data-preset="daycore" aria-pressed="false">Daycore</button>
+    <button type="button" data-preset="nightcore" aria-pressed="false">Nightcore</button>
+    <button type="button" data-preset="lofi" aria-pressed="false">Lo-fi</button>
     <button type="button" data-preset="reset" aria-pressed="false">Reset</button>
   </div>
   <p class="status" id="status" role="status" aria-live="polite"></p>
